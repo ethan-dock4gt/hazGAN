@@ -41,7 +41,7 @@ lambda_gp:
 latent_dims:
   value: 100
 latent_space_distn:
-  value: normal
+  value: uniform
 learning_rate:
   value: 0.00013367626823798716
 lrelu:
@@ -49,13 +49,13 @@ lrelu:
 model:
   value: wgan
 nepochs:
-  value: 500
+  value: 1000
 optimizer:
   value: Adam
 seed:
-  value: 418171
+  value: 11944
 train_size:
-  value: 150
+  value: 500
 training_balance:
   value: 4
 true_label_smooth:
