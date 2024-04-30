@@ -49,13 +49,13 @@ lrelu:
 model:
   value: wgan
 nepochs:
-  value: 1
+  value: 1000
 optimizer:
   value: Adam
 seed:
-  value: 211621
+  value: 209925
 train_size:
-  value: 150
+  value: 500
 training_balance:
   value: 4
 true_label_smooth:
