@@ -11,13 +11,10 @@ import pandas as pd
 import geopandas as gpd
 bob_crs = 24346
 # %%
-path = '/Users/alison/Documents/DPhil/paper1.nosync/mangrove_data/v2/input_fixedCNTRY_rmOutlier.csv'
+path = '/Users/alison/Documents/DPhil/paper1.nosync/mangrove_data/v2/result/model/input_fixedCNTRY_rmOutlier.csv'
 df = pd.read_csv(path)
 [*df.columns]
-# %%
-subset = df[df['stormName'] == 'Alex']
-subset = subset[subset['mangrovePxl'] == 17]
-subset
+df.landingYear.describe() # 2001 - 2017 => can use soge-data
 # %% -----Add Athanisou's slope data------
 gdf = gpd.GeoDataFrame(df, geometry=gpd.points_from_xy(df.center_centerLon, df.center_centerLat)).set_crs(epsg=4326)
 slopepath = "/Users/alison/Documents/DPhil/data/athanisou-slopes-2019/nearshore_slopes.csv"
@@ -98,48 +95,3 @@ for i, row in (pbar := tqdm(gdf[['NAME', 'times', 'center_centerLat', 'center_ce
     else:
         pbar.set_description(f'File for {name} {i} already exists')
 
-# %% --------Old code--------
-# load one of the files
-ds = xr.open_dataset('/Users/alison/Documents/DPhil/data/era5/mangrove_damage_locations/_20.nc')
-ds
-# %%
-import glob
-
-def assign_index(x):
-    x['index'] = x.encoding['source'].split('_')[-1].split('.')[0]
-    return x
-
-files = glob.glob('/Users/alison/Documents/DPhil/data/era5/mangrove_damage_locations/*.nc')
-ds = xr.open_mfdataset(files, chunks={"time": "500MB"}, engine="netcdf4", preprocess=assign_index)
-
-
-# %%
-# files = glob.glob('/Users/alison/Documents/DPhil/data/era5/mangrove_damage_locations_subset/*.nc')
-# ds_sub = xr.open_mfdataset(files, chunks={"time": "500MB"}, engine="netcdf4", preprocess=assign_index)
-# ds_sub['index']
-# %%
-ds['wind_speed'] = (ds['u10']**2 + ds['v10']**2)**0.5
-del ds['u10']
-del ds['v10']
-# %%
-df = ds.to_dataframe()
-df = df.dropna()
-df = df.reset_index()
-# %%
-!say done
-# %%
-df = df.groupby('index').agg({'latitude': 'first', 'longitude': 'first', 'msl': 'min', 'wind_speed': 'max'}).reset_index()
-# %%
-df = df.rename(columns={'latitude': 'center_centerLat',
-                        'longitude': 'center_centerLon',
-                        'msl': 'mslp',
-                        'wind_speed': 'wind'})
-
-# %%
-# 'center_centerLat', 'center_centerLon', 'time'
-merged = df[['index', 'mslp', 'wind']].join(gdf, on='index', how='inner', rsuffix='_era5')
-# merged = pd.merge(gdf, df, on=['index'], how='left').dropna()
-merged = merged.set_index('index').sort_values(by='index', ascending=True)
-# %%
-merged.to_csv("/Users/alison/Documents/DPhil/paper1.nosync/mangrove_data/v3__mine/era5_and_slope.csv")
-# %%
