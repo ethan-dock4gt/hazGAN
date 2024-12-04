@@ -1,5 +1,6 @@
 """Default settings for modelling."""
 import numpy as np
+import tensorflow as tf
 
 SEED = 42
 
@@ -15,3 +16,7 @@ channel_labels = {0: r'wind speed [ms$^{-1}$]', 1: r'mean sea level pressure [Pa
 channel_labels = {0: r'wind speed [ms$^{-1}$]', 1: r'total precipitation [m]'}
 longitude = np.linspace(xmin, xmax, 3)
 latitude = np.linspace(ymin, ymax, 4)
+
+def PADDINGS():
+    """Wrap in function to avoid early initialization."""
+    return tf.constant([[1, 1], [1, 1], [0, 0]])

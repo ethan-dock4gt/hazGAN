@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 from scipy.stats import gaussian_kde
 import matplotlib as mpl
 from mpl_toolkits.axes_grid1.axes_divider import make_axes_locatable
-from .defaults import channel_labels
+from .constants import channel_labels
 from .extreme_value_theory import (
     POT,
     get_extremal_coeffs_nd,
